@@ -67,11 +67,11 @@ El repositorio incluye `render.yaml` como Blueprint:
    `https://yoshis-battle.vercel.app`.
 4. Espera a que el despliegue termine y comprueba la URL de `/health` y `/docs`.
 
-En desarrollo local, la API permite por defecto `http://localhost:5173` y
-`http://127.0.0.1:5173`. Si necesitas otros orígenes, configura la variable
-`CORS_ORIGINS` en el entorno antes de arrancar Uvicorn. `.env.example` sirve
-como referencia para configurar esa variable en Render; no se necesita dotenv
-en producción.
+Por defecto, la API permite `https://yoshi-s-battle-5mzf.vercel.app` y, en
+desarrollo local, `http://localhost:5173` y `http://127.0.0.1:5173`. La variable
+`CORS_ORIGINS` agrega otros orígenes permitidos, separados por comas. `.env.example`
+sirve como referencia para configurar esa variable en Render; no se necesita
+dotenv en producción.
 
 ## Preparación del frontend en Vercel
 

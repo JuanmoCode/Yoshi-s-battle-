@@ -101,3 +101,19 @@ def test_cors_allows_local_vite_origin():
     )
     assert response.status_code == 200
     assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
+
+
+def test_cors_allows_production_frontend_preflight():
+    response = client.options(
+        "/api/partidas",
+        headers={
+            "Origin": "https://yoshi-s-battle-5mzf.vercel.app",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        },
+    )
+    assert response.status_code == 200
+    assert (
+        response.headers["access-control-allow-origin"]
+        == "https://yoshi-s-battle-5mzf.vercel.app"
+    )
