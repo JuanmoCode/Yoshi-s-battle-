@@ -16,6 +16,7 @@ PESO_MONEDAS = 1.0                 # peso de las monedas restantes
 LOGISTICO_K = 0.7                  # pendiente del modelo logístico
 LINEAL_PENDIENTE = 0.15            # pendiente del modelo lineal acotado
 
-
+MAX_TURNOS = 100
+MAX_REPETICIONES = 3   # veces que puede aparecer un mismo estado
 
 

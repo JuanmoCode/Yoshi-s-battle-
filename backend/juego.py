@@ -1,5 +1,6 @@
 from config import N, PROFUNDIDAD, VERDE, ROJO
 from minimax import Contador, mejor_movimiento
+from control_fin import ControlFin
 
 def mostrar_estado(estado):
     print(f"\nTurno: {estado.turno}")
@@ -44,7 +45,12 @@ def turno_humano(estado):
 
 def jugar(estado_inicial, nivel):
     estado = estado_inicial
+    control = ControlFin()
     while not estado.es_terminal():
+        corte = control.revisar(estado)
+        if corte:
+            print(f"\nJuego terminado por límite automático: {corte}.")
+            break
         mostrar_estado(estado)
         if not estado.movimientos_validos():
             print(f"{estado.turno} no tiene movimientos: pasa el turno.")

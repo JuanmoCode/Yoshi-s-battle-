@@ -5,6 +5,7 @@ import random
 from config import PROFUNDIDAD
 from generador import generar_estado_inicial
 from minimax import Contador, mejor_movimiento_agente
+from control_fin import ControlFin
 
 
 PROFILES = {
@@ -18,16 +19,14 @@ def jugar_partida(profundidad_verde, profundidad_rojo, seed):
     random.seed(seed)
     estado = generar_estado_inicial()
     contador_nodos = {"verde": 0, "rojo": 0}
-    visitados = set()
+    control = ControlFin()
     motivo = "normal"
 
     while not estado.es_terminal():
-        clave = (estado.pos_verde, estado.pos_rojo,
-                 frozenset(estado.monedas.items()), estado.turno)
-        if clave in visitados:
-            motivo = "ciclo"
+        corte = control.revisar(estado)
+        if corte:
+            motivo = corte
             break
-        visitados.add(clave)
         movimientos = estado.movimientos_validos()
         if not movimientos:
             estado = estado.pasar_turno()
