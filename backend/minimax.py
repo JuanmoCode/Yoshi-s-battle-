@@ -74,3 +74,35 @@ def mejor_movimiento(estado, profundidad_limite, contador=None):
 
     return (mejor_mov, mejor_valor)
 
+
+def mejor_movimiento_agente(estado, profundidad_limite, contador=None):
+    """Elige el mejor movimiento desde el turno actual, sin asumir que es Verde."""
+    movs = estado.movimientos_validos()
+    if not movs:
+        return (None, evaluar(estado))
+
+    alfa = float("-inf")
+    beta = float("inf")
+    mejor_mov = None
+
+    if estado.turno == VERDE:
+        mejor_valor = float("-inf")
+        for mov in ordenar_movimientos(estado, movs):
+            hijo = estado.aplicar(mov)
+            valor = alfa_beta(hijo, profundidad_limite - 1, alfa, beta, contador)
+            if valor > mejor_valor:
+                mejor_valor = valor
+                mejor_mov = mov
+            alfa = max(alfa, mejor_valor)
+    else:
+        mejor_valor = float("inf")
+        for mov in ordenar_movimientos(estado, movs):
+            hijo = estado.aplicar(mov)
+            valor = alfa_beta(hijo, profundidad_limite - 1, alfa, beta, contador)
+            if valor < mejor_valor:
+                mejor_valor = valor
+                mejor_mov = mov
+            beta = min(beta, mejor_valor)
+
+    return (mejor_mov, mejor_valor)
+

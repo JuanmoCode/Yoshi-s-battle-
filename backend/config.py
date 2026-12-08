@@ -10,7 +10,7 @@ ROJO = "rojo"          # MIN (humano)
 VALOR_VICTORIA = 1000  #revisar
 
 # Heurística
-MODELO_PROBABILIDAD = "lineal"  # "logistico" | "lineal"
+MODELO_PROBABILIDAD = "logistico"  # "logistico" | "lineal"
 PESO_PUNTUACION = 1.0              # peso de la diferencia de puntos actual
 PESO_MONEDAS = 1.0                 # peso de las monedas restantes
 LOGISTICO_K = 0.7                  # pendiente del modelo logístico
