@@ -393,9 +393,10 @@ function App() {
         >
           <ol className="instructions-list">
             <li>La máquina mueve primero. Tú juegas con el Yoshi rojo.</li>
-            <li>Haz clic en tu Yoshi para pedir al backend tus destinos válidos.</li>
+            <li>Haz clic en tu Yoshi obtener destinos válidos.</li>
+            <li>Yoshi se puede mover en L como en el ajedrez</li>
             <li>Elige una nube iluminada para saltar y recoger su moneda.</li>
-            <li>Las monedas doradas grandes valen más; gana quien termine con más puntos.</li>
+            <li>Las monedas rojas valen 3 puntos las amarillas 1 punto; gana quien termine con más puntos.</li>
           </ol>
           <p className="modal-note">
             Las reglas, los movimientos y los puntos los decide el servidor.
