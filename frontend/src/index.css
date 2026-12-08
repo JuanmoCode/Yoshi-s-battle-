@@ -1,0 +1,59 @@
+:root {
+  font-family: "Trebuchet MS", "Courier New", monospace;
+  color: #173c55;
+  background: #61c8f2;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-weight: 600;
+  font-optical-sizing: auto;
+  font-kerning: normal;
+  font-variant-ligatures: none;
+
+  --ink: #173c55;
+  --ink-soft: #446477;
+  --cream: #fff8df;
+  --cream-deep: #f0dda7;
+  --red: #e85350;
+  --green: #2f9f56;
+  --gold: #ffd84c;
+  --shadow: #17445b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+button {
+  font: inherit;
+}
+
+button:focus-visible {
+  outline: 3px dashed #fff;
+  outline-offset: 4px;
+}
+
+button:disabled {
+  cursor: wait;
+}
+
+::selection {
+  color: #11354b;
+  background: #fff0a5;
+}
+
+#root {
+  min-height: 100vh;
+}

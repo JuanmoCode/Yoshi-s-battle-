@@ -82,5 +82,5 @@ capa de servicios del frontend en lugar de fijar una URL local.
 
 Añade el dominio de producción de Vercel a `CORS_ORIGINS` en Render. Para
 despliegues preview, agrega también los orígenes preview necesarios. Los assets
-existentes permanecen en `../assets/` en la raíz y podrán servirse desde el
-build estático de Vite; no son necesarios para ejecutar la API.
+del juego se sirven desde `frontend/public/assets/` en el build estático de
+Vite; no son necesarios para ejecutar la API.
