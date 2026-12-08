@@ -1,5 +1,8 @@
 export const GAME_ASSETS = {
   background: '/assets/background/Gemini_Generated_Image_owpkabowpkabowpk.jpeg',
+  yellowCoin: '/assets/coins/jpeg(1).png',
+  redCoin:
+    '/assets/coins/Gemini_Generated_Image_t72qdvt72qdvt72q.jpeg',
   greenIdle:
     '/assets/characters/pixellab-turning-around-from-facing-rig-60e0aa80-2e0e-5e7a-af65-1de5582f231c.png',
   greenJump:

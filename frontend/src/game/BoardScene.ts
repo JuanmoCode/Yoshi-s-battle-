@@ -10,7 +10,7 @@ import type {
 } from '../types/game'
 
 const BOARD_SIZE = 8
-const PLATFORM_ANCHOR = 0.79
+const SPRITE_SIZE_RATIO = 0.78
 
 interface BoardLayout {
   spacing: number
@@ -33,6 +33,11 @@ export class BoardScene extends Phaser.Scene {
   private legalMoves = new Set<string>()
   private inputEnabled = false
   private selected = false
+  private moveAnimationActive = false
+  private orientation: Record<Player, boolean> = {
+    verde: true,
+    rojo: false,
+  }
 
   onReady: (() => void) | null = null
   onPlayerSelected: (() => void) | null = null
@@ -43,6 +48,8 @@ export class BoardScene extends Phaser.Scene {
   }
 
   preload(): void {
+    this.load.image('coin-yellow', GAME_ASSETS.yellowCoin)
+    this.load.image('coin-red', GAME_ASSETS.redCoin)
     this.load.spritesheet('green-idle', GAME_ASSETS.greenIdle, {
       frameWidth: SPRITE_FRAME_SIZE,
       frameHeight: SPRITE_FRAME_SIZE,
@@ -123,10 +130,19 @@ export class BoardScene extends Phaser.Scene {
       key: 'idle-verde',
       frames: this.anims.generateFrameNumbers('green-idle', {
         start: 0,
-        end: 3,
+        end: 0,
       }),
-      frameRate: 4,
+      frameRate: 1,
       repeat: -1,
+    })
+    this.anims.create({
+      key: 'giro-verde',
+      frames: this.anims.generateFrameNumbers('green-idle', {
+        start: 0,
+        end: 15,
+      }),
+      frameRate: 14,
+      repeat: 0,
     })
     this.anims.create({
       key: 'salto-verde',
@@ -150,10 +166,19 @@ export class BoardScene extends Phaser.Scene {
       key: 'idle-rojo',
       frames: this.anims.generateFrameNumbers('red-idle', {
         start: 0,
-        end: 3,
+        end: 0,
       }),
-      frameRate: 4,
+      frameRate: 1,
       repeat: -1,
+    })
+    this.anims.create({
+      key: 'giro-rojo',
+      frames: this.anims.generateFrameNumbers('red-idle', {
+        start: 0,
+        end: 15,
+      }),
+      frameRate: 14,
+      repeat: 0,
     })
     this.anims.create({
       key: 'salto-rojo',
@@ -178,13 +203,13 @@ export class BoardScene extends Phaser.Scene {
   private createActors(state: GameState): void {
     this.actors.verde = this.add
       .sprite(0, 0, 'green-idle', 0)
-      .setOrigin(0.5, PLATFORM_ANCHOR)
+      .setOrigin(0.5, 0.5)
       .setDepth(12)
       .play('idle-verde')
 
     this.actors.rojo = this.add
       .sprite(0, 0, 'red-idle', 0)
-      .setOrigin(0.5, PLATFORM_ANCHOR)
+      .setOrigin(0.5, 0.5)
       .setDepth(13)
       .play('idle-rojo')
       .setInteractive({ useHandCursor: true })
@@ -251,7 +276,9 @@ export class BoardScene extends Phaser.Scene {
       this.drawCoin(coin.posicion, coin.valor)
     }
 
-    this.positionActors(this.response.estado)
+    if (!this.moveAnimationActive) {
+      this.positionActors(this.response.estado)
+    }
     this.redrawTargets()
   }
 
@@ -289,29 +316,14 @@ export class BoardScene extends Phaser.Scene {
   private drawCoin(position: Coordinate, value: number): void {
     const point = this.pointFor(position)
     const size = this.layout!.spacing
-    const coin = this.add.container(point.x, point.y - size * 0.33)
-    const shadow = this.add.ellipse(1, size * 0.23, size * 0.29, size * 0.12, 0x3e5770, 0.18)
-    const outline = this.add.ellipse(0, 0, size * 0.28, size * 0.39, 0x8b5300)
-    const body = this.add.ellipse(0, -1, size * 0.22, size * 0.32, 0xffc72d)
-    const shine = this.add.ellipse(
-      -size * 0.045,
-      -size * 0.035,
-      size * 0.045,
-      size * 0.19,
-      0xfff4a1,
-      0.88,
-    )
-    const label = this.add.text(0, 0, String(value), {
-      color: '#874d00',
-      fontFamily: 'monospace',
-      fontSize: `${Math.max(10, Math.round(size * 0.18))}px`,
-      fontStyle: 'bold',
-      stroke: '#ffe88b',
-      strokeThickness: 1,
-    }).setOrigin(0.5)
-
-    coin.add([shadow, outline, body, shine, label])
-    coin.setDepth(8)
+    const coin = this.add
+      .image(
+        point.x,
+        point.y - size * 0.28,
+        value === 3 ? 'coin-red' : 'coin-yellow',
+      )
+      .setDisplaySize(size * 0.42, size * 0.42)
+      .setDepth(8)
     this.coins.add(coin)
   }
 
@@ -396,9 +408,11 @@ export class BoardScene extends Phaser.Scene {
       const coordinate =
         player === 'verde' ? state.pos_verde : state.pos_rojo
       const point = this.pointFor(coordinate)
-      const size = this.layout.spacing * 0.9
-      sprite.setPosition(point.x, point.y - this.layout.spacing * 0.04)
+      const size = this.layout.spacing * SPRITE_SIZE_RATIO
+      sprite.setPosition(point.x, point.y)
       sprite.setDisplaySize(size, size)
+      sprite.setOrigin(0.5, 0.5)
+      sprite.setFlipX(!this.orientation[player])
       sprite.setDepth(12 + coordinate[0])
     }
   }
@@ -411,14 +425,30 @@ export class BoardScene extends Phaser.Scene {
     const start = this.pointFor(move.origen)
     const end = this.pointFor(move.destino)
     const spacing = this.layout.spacing
-    const actorSize = spacing * 0.9
+    const actorSize = spacing * SPRITE_SIZE_RATIO
+    const columnDelta = move.destino[1] - move.origen[1]
+    this.moveAnimationActive = true
     const shadow = this.add
       .ellipse(start.x, start.y + spacing * 0.09, spacing * 0.48, spacing * 0.16, 0x244a62, 0.28)
       .setDepth(10)
 
-    sprite.setPosition(start.x, start.y - spacing * 0.04)
+    sprite.setPosition(start.x, start.y)
     sprite.setDisplaySize(actorSize, actorSize)
+    sprite.setOrigin(0.5, 0.5)
     sprite.setDepth(30)
+
+    if (columnDelta !== 0) {
+      const facesRight = columnDelta > 0
+      if (this.orientation[move.jugador] !== facesRight) {
+        sprite.play(`giro-${move.jugador}`)
+        await this.waitForAnimation(sprite)
+        this.orientation[move.jugador] = facesRight
+      } else {
+        this.orientation[move.jugador] = facesRight
+      }
+    }
+
+    sprite.setFlipX(!this.orientation[move.jugador])
     sprite.play(`salto-${move.jugador}`, true)
 
     await new Promise<void>((resolve) => {
@@ -426,14 +456,14 @@ export class BoardScene extends Phaser.Scene {
       this.tweens.add({
         targets: progress,
         value: 1,
-        duration: 620,
+        duration: 890,
         ease: 'Sine.easeInOut',
         onUpdate: () => {
           const amount = progress.value
           const arc = Math.sin(amount * Math.PI) * spacing * 0.72
           const x = Phaser.Math.Linear(start.x, end.x, amount)
           const y = Phaser.Math.Linear(start.y, end.y, amount) - arc
-          sprite.setPosition(x, y - spacing * 0.04)
+          sprite.setPosition(x, y)
           shadow.setPosition(x, Phaser.Math.Linear(start.y, end.y, amount) + spacing * 0.09)
           shadow.setAlpha(0.28 - Math.sin(amount * Math.PI) * 0.17)
         },
@@ -442,10 +472,20 @@ export class BoardScene extends Phaser.Scene {
     })
 
     const destination = this.pointFor(move.destino)
-    sprite.setPosition(destination.x, destination.y - spacing * 0.04)
+    sprite.setPosition(destination.x, destination.y)
+    sprite.setDisplaySize(actorSize, actorSize)
+    sprite.setFlipX(!this.orientation[move.jugador])
+    sprite.stop()
     sprite.play(`idle-${move.jugador}`)
     shadow.destroy()
+    this.moveAnimationActive = false
     this.playLandingEffect(destination)
+  }
+
+  private waitForAnimation(sprite: Phaser.GameObjects.Sprite): Promise<void> {
+    return new Promise<void>((resolve) => {
+      sprite.once(Phaser.Animations.Events.ANIMATION_COMPLETE, resolve)
+    })
   }
 
   private playLandingEffect(point: Phaser.Math.Vector2): void {

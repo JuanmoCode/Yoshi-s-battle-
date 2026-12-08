@@ -128,9 +128,9 @@
   height: 84px;
   background-repeat: no-repeat;
   background-size: 400% 400%;
+  background-position: 0 0;
   image-rendering: pixelated;
   filter: drop-shadow(0 5px 0 rgb(57 63 50 / 20%));
-  animation: mascot-float 1.8s ease-in-out infinite alternate;
 }
 
 .menu-yoshi--red,
@@ -141,10 +141,6 @@
 .menu-yoshi--green,
 .score-yoshi--green {
   background-image: url("/assets/characters/pixellab-turning-around-from-facing-rig-60e0aa80-2e0e-5e7a-af65-1de5582f231c.png");
-}
-
-.menu-yoshi--green {
-  animation-delay: 350ms;
 }
 
 .versus-badge {
@@ -422,6 +418,7 @@
   flex: 0 0 42px;
   background-repeat: no-repeat;
   background-size: 400% 400%;
+  background-position: 0 0;
   image-rendering: pixelated;
 }
 
@@ -721,15 +718,6 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 13px;
-}
-
-@keyframes mascot-float {
-  from {
-    transform: translateY(2px);
-  }
-  to {
-    transform: translateY(-6px);
-  }
 }
 
 @keyframes modal-fade {
