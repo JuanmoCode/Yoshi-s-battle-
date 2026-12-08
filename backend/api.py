@@ -88,13 +88,21 @@ class GameSession:
 _partidas: dict[str, GameSession] = {}
 _partidas_lock = threading.Lock()
 
+_DEFAULT_CORS_ORIGINS = (
+    "https://yoshi-s-battle-5mzf.vercel.app",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+)
+
 
 def _cors_origins() -> list[str]:
-    configured = os.getenv(
-        "CORS_ORIGINS",
-        "http://localhost:5173,http://127.0.0.1:5173",
+    configured = os.getenv("CORS_ORIGINS", "")
+    origins = (*_DEFAULT_CORS_ORIGINS, *configured.split(","))
+    return list(
+        dict.fromkeys(
+            origin.strip().rstrip("/") for origin in origins if origin.strip()
+        )
     )
-    return [origin.strip().rstrip("/") for origin in configured.split(",") if origin.strip()]
 
 
 app = FastAPI(
