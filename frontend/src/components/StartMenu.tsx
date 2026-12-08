@@ -1,5 +1,6 @@
 import { DIFFICULTIES, DIFFICULTY_LABELS } from '../types/game'
 import type { Difficulty } from '../types/game'
+import { YoshiPortrait } from './YoshiPortrait'
 
 interface StartMenuProps {
   difficulty: Difficulty
@@ -30,9 +31,9 @@ export function StartMenu({
         </div>
 
         <div className="menu-mascots" aria-hidden="true">
-          <span className="menu-yoshi menu-yoshi--red" />
+          <YoshiPortrait color="rojo" size="menu" />
           <span className="versus-badge">VS</span>
-          <span className="menu-yoshi menu-yoshi--green" />
+          <YoshiPortrait color="verde" size="menu" />
         </div>
 
         <h1 className="game-title" id="game-title">

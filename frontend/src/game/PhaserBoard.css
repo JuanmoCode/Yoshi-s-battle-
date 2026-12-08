@@ -1,6 +1,6 @@
 .phaser-container {
   position: absolute;
-  inset: 0;
+  inset: 0 0 54px;
   overflow: hidden;
   touch-action: manipulation;
 }

@@ -1,5 +1,6 @@
 import type { GameResponse } from '../types/game'
 import { DIFFICULTY_LABELS } from '../types/game'
+import { YoshiPortrait } from './YoshiPortrait'
 
 interface GameHudProps {
   game: GameResponse
@@ -29,7 +30,7 @@ export function GameHud({ game, status, onBack }: GameHudProps) {
 
       <section aria-label="Puntuación" className="scoreboard">
         <div className="score-card score-card--red">
-          <span className="score-yoshi score-yoshi--red" aria-hidden="true" />
+          <YoshiPortrait color="rojo" size="score" />
           <span className="score-copy">
             <span className="score-label">TÚ · ROJO</span>
             <strong className="score-value">{estado.puntos_rojo}</strong>
@@ -57,7 +58,7 @@ export function GameHud({ game, status, onBack }: GameHudProps) {
             <span className="score-label">MÁQUINA · VERDE</span>
             <strong className="score-value">{estado.puntos_verde}</strong>
           </span>
-          <span className="score-yoshi score-yoshi--green" aria-hidden="true" />
+          <YoshiPortrait color="verde" size="score" />
         </div>
       </section>
     </header>
