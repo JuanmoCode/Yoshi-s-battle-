@@ -12,6 +12,7 @@ from config import N, PROFUNDIDAD, ROJO, VERDE
 from estado import Estado
 from generador import generar_estado_inicial
 from minimax import Contador, mejor_movimiento
+from control_fin import ControlFin
 
 
 Difficulty = Literal["principiante", "intermedio", "experto"]
@@ -83,6 +84,8 @@ class GameSession:
     dificultad: Difficulty
     lock: threading.RLock = field(default_factory=threading.RLock)
     ultima_jugada: MoveResponse | None = None
+    control_fin: ControlFin = field(default_factory=ControlFin)
+    motivo_corte: str | None = None
 
 
 _partidas: dict[str, GameSession] = {}
@@ -137,9 +140,20 @@ def _normalizar_turno(estado: Estado) -> Estado:
     return estado
 
 
+def _partida_terminada(partida: "GameSession") -> bool:
+    return partida.estado.es_terminal() or partida.motivo_corte is not None
+
+
+def _actualizar_control_fin(partida: "GameSession") -> None:
+    if partida.estado.es_terminal():
+        partida.motivo_corte = None
+        return
+    partida.motivo_corte = partida.control_fin.revisar(partida.estado)
+
+
 def _game_response(partida_id: str, partida: GameSession) -> GameResponse:
     estado = partida.estado
-    finalizada = estado.es_terminal()
+    finalizada = _partida_terminada(partida)
     monedas = [
         CoinResponse(posicion=posicion, valor=valor)
         for posicion, valor in sorted(estado.monedas.items())
@@ -189,6 +203,7 @@ def crear_partida(request: CreateGameRequest) -> GameResponse:
     partida_id = str(uuid4())
     estado = _normalizar_turno(generar_estado_inicial())
     partida = GameSession(estado=estado, dificultad=request.dificultad)
+    _actualizar_control_fin(partida)
     with _partidas_lock:
         _partidas[partida_id] = partida
     return _game_response(partida_id, partida)
@@ -216,7 +231,7 @@ def consultar_movimientos(partida_id: str) -> LegalMovesResponse:
     partida = _get_session(partida_id)
     with partida.lock:
         movimientos = (
-            [] if partida.estado.es_terminal() else partida.estado.movimientos_validos()
+            [] if _partida_terminada(partida) else partida.estado.movimientos_validos()
         )
         return LegalMovesResponse(
             partida_id=partida_id,
@@ -235,7 +250,7 @@ def mover_jugador(partida_id: str, request: MoveRequest) -> GameResponse:
     partida = _get_session(partida_id)
     with partida.lock:
         estado = partida.estado
-        if estado.es_terminal():
+        if _partida_terminada(partida):
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail="La partida ya terminó.",
@@ -254,6 +269,7 @@ def mover_jugador(partida_id: str, request: MoveRequest) -> GameResponse:
         origen = estado.pos_rojo
         moneda_recogida = estado.monedas.get(request.destino)
         partida.estado = _normalizar_turno(estado.aplicar(request.destino))
+        _actualizar_control_fin(partida)
         partida.ultima_jugada = MoveResponse(
             jugador=ROJO,
             origen=origen,
@@ -273,7 +289,7 @@ def turno_maquina(partida_id: str) -> GameResponse:
     partida = _get_session(partida_id)
     with partida.lock:
         estado = partida.estado
-        if estado.es_terminal():
+        if _partida_terminada(partida):
             return _game_response(partida_id, partida)
         if estado.turno != VERDE:
             raise HTTPException(
@@ -284,6 +300,7 @@ def turno_maquina(partida_id: str) -> GameResponse:
         movimientos = estado.movimientos_validos()
         if not movimientos:
             partida.estado = _normalizar_turno(estado)
+            _actualizar_control_fin(partida)
             partida.ultima_jugada = None
             return _game_response(partida_id, partida)
 
@@ -302,6 +319,7 @@ def turno_maquina(partida_id: str) -> GameResponse:
 
         moneda_recogida = estado.monedas.get(destino)
         partida.estado = _normalizar_turno(estado.aplicar(destino))
+        _actualizar_control_fin(partida)
         partida.ultima_jugada = MoveResponse(
             jugador=VERDE,
             origen=origen,
@@ -323,7 +341,7 @@ def consultar_resultado(partida_id: str) -> ResultResponse:
     partida = _get_session(partida_id)
     with partida.lock:
         estado = partida.estado
-        finalizada = estado.es_terminal()
+        finalizada = _partida_terminada(partida)
         return ResultResponse(
             partida_id=partida_id,
             finalizada=finalizada,
