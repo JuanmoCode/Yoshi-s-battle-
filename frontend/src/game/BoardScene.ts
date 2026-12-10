@@ -20,7 +20,7 @@ import type {
   Player,
 } from '../types/game'
 
-const TURN_FRAME_RATE = 18
+const TURN_FRAME_RATE = 20
 const JUMP_FRAME_RATE = 18
 const JUMP_ARC_RATIO = 0.28
 
