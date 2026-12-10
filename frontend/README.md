@@ -51,7 +51,9 @@ La capa HTTP de `src/services/api.ts` consume el contrato real de
 `POST /api/partidas/{id}/movimientos`,
 `POST /api/partidas/{id}/turno-maquina` y
 `GET /api/partidas/{id}/resultado`. Valida las respuestas y muestra errores de
-red, timeout, estado HTTP o JSON inválido.
+red, timeout, estado HTTP o JSON inválido. Al abrir la app también consulta
+`/health` en segundo plano para despertar el servicio de Render mientras se
+muestra el menú; no bloquea la interfaz ni la creación de la partida.
 
 ## Assets
 

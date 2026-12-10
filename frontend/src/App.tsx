@@ -8,6 +8,7 @@ import {
   getLegalMoves,
   submitHumanMove,
   takeMachineTurn,
+  warmUpBackend,
 } from './services/api'
 import type { PhaserBoardHandle } from './game/PhaserBoard'
 import type {
@@ -47,6 +48,12 @@ function App() {
   const interactionLocked = useRef(false)
   const currentGameId = useRef<string | null>(null)
   const resultRequestedFor = useRef<string | null>(null)
+
+  useEffect(() => {
+    void warmUpBackend().catch((warmupError: unknown) => {
+      console.warn('No se pudo precalentar la conexión con el backend.', warmupError)
+    })
+  }, [])
 
   const startGame = useCallback(async () => {
     if (interactionLocked.current) return

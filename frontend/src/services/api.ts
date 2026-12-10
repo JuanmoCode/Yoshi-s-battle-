@@ -8,6 +8,7 @@ import type {
 } from '../types/game'
 
 const REQUEST_TIMEOUT_MS = 90_000
+let warmUpPromise: Promise<void> | null = null
 
 class ApiError extends Error {
   readonly status: number
@@ -122,6 +123,23 @@ function detailMessage(payload: unknown): string | undefined {
       .join('. ')
   }
   return undefined
+}
+
+export function warmUpBackend(): Promise<void> {
+  if (warmUpPromise) return warmUpPromise
+
+  warmUpPromise = request('/health')
+    .then((payload) => {
+      if (!isRecord(payload) || payload.status !== 'ok') {
+        throw new Error('El backend no respondió correctamente a la comprobación de salud.')
+      }
+    })
+    .catch((error: unknown) => {
+      warmUpPromise = null
+      throw error
+    })
+
+  return warmUpPromise
 }
 
 async function request(path: string, init: RequestInit = {}): Promise<unknown> {
